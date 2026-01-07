@@ -33,9 +33,9 @@ command_exists() {
 SKIP_INSTALL_CHECKS=false
 if [ -f "$INSTALL_STATE_FILE" ]; then
     # Verify all dependencies are marked as complete
-    if grep -q "- \[x\] Git" "$INSTALL_STATE_FILE" && \
-       grep -q "- \[x\] uv" "$INSTALL_STATE_FILE" && \
-       grep -q "- \[x\] Spec Kit" "$INSTALL_STATE_FILE"; then
+    if grep -q -- "- \[x\] Git" "$INSTALL_STATE_FILE" && \
+       grep -q -- "- \[x\] uv" "$INSTALL_STATE_FILE" && \
+       grep -q -- "- \[x\] Spec Kit" "$INSTALL_STATE_FILE"; then
         SKIP_INSTALL_CHECKS=true
         echo -e "${GREEN}✓ Dependencies verified (cached)${NC}"
     fi
