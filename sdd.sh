@@ -312,18 +312,21 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
     done
     echo ""
 
-    # Add option to create new feature
-    echo -e "${CYAN}A) ➕ Aggiungi nuova feature${NC}"
+    # Add option to create new feature (aligned with other options)
+    echo -e "  ${CYAN}A)${NC} ➕ Aggiungi nuova feature"
+    echo ""
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "📌 Inserisci un numero, premi ${YELLOW}Invio${NC} per il default, o ${CYAN}A${NC} per nuova feature."
 
     # Accept empty input as default
     if [ -n "$DEFAULT_IDX" ]; then
-        read -p "Choose feature number [$DEFAULT_IDX] or A: " -r
+        read -p "Scelta [$DEFAULT_IDX]: " -r
         # If empty, use default
         if [ -z "$REPLY" ]; then
             REPLY="$DEFAULT_IDX"
         fi
     else
-        read -p "Choose feature number or A: " -r
+        read -p "Scelta: " -r
     fi
 
     # Handle "A" for new feature
