@@ -232,7 +232,12 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
          exit 1
     fi
 
-    echo -e "\n${CYAN}Project Features:${NC}"
+    echo -e "\n${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "${CYAN}📋 BACKLOG FEATURE${NC}"
+    echo -e "${BLUE}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
+    echo -e "Seleziona una feature da implementare."
+    echo -e "Ogni feature segue il flusso: ${YELLOW}Spec → Plan → Tasks → Implement${NC}"
+    echo ""
     
     declare -a F_NAMES
     declare -a F_DESCS
@@ -283,30 +288,53 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
         fi
     done
     
-    # Print custom colored menu
+    # Print custom colored menu with descriptions
     for i in "${!F_MENU_LABELS[@]}"; do
         label="${F_MENU_LABELS[$i]}"
+        desc="${F_DESCS[$i]}"
         suggested=""
         if [ "$((i+1))" == "$DEFAULT_IDX" ]; then
-            suggested=" ${BLUE}⭐ (Suggested)${NC}"
+            suggested=" ${BLUE}⭐${NC}"
+        fi
+        
+        # Truncate description if too long
+        if [ ${#desc} -gt 50 ]; then
+            desc="${desc:0:47}..."
         fi
         
         if [[ "$label" == "[DONE]"* ]]; then
-             echo -e "$((i+1))) ${GREEN}$label${NC}$suggested"
+             echo -e "  ${GREEN}$((i+1)))${NC} ✅ ${F_NAMES[$i]}$suggested"
+             echo -e "      ${GREEN}$desc${NC}"
         else
-             echo -e "$((i+1))) ${YELLOW}$label${NC}$suggested"
+             echo -e "  ${YELLOW}$((i+1)))${NC} ⏳ ${F_NAMES[$i]}$suggested"
+             echo -e "      $desc"
         fi
     done
+    echo ""
+
+    # Add option to create new feature
+    echo -e "${CYAN}A) ➕ Aggiungi nuova feature${NC}"
 
     # Accept empty input as default
     if [ -n "$DEFAULT_IDX" ]; then
-        read -p "Choose feature number [$DEFAULT_IDX]: " -r
+        read -p "Choose feature number [$DEFAULT_IDX] or A: " -r
         # If empty, use default
         if [ -z "$REPLY" ]; then
             REPLY="$DEFAULT_IDX"
         fi
     else
-        read -p "Choose feature number: " -r
+        read -p "Choose feature number or A: " -r
+    fi
+
+    # Handle "A" for new feature
+    if [[ "$REPLY" =~ ^[Aa]$ ]]; then
+        echo ""
+        read -p "Nome feature (es: 003-mia-feature): " -r NEW_NAME
+        read -p "Descrizione: " -r NEW_DESC
+        echo "- [ ] $NEW_NAME: $NEW_DESC" >> "$FEATURE_LIST"
+        echo -e "${GREEN}✓ Feature '$NEW_NAME' aggiunta a feature_list.md${NC}"
+        echo -e "${CYAN}Ricarico il wizard...${NC}"
+        exec bash "${BASH_SOURCE[0]}"
     fi
     if [[ "$REPLY" =~ ^[0-9]+$ ]] && [ "$REPLY" -ge 1 ] && [ "$REPLY" -le "${#F_MENU_LABELS[@]}" ]; then
         idx=$((REPLY-1))
