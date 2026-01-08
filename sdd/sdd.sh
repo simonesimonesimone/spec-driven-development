@@ -12,7 +12,13 @@ RULES_DIR=".agent/rules"
 EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
-NOTIFY_INSTRUCTION="IMPORTANTE: Quando hai finito o hai bisogno di interazione, DEVI scrivere nel file .sdd_events. Usa il tool \`run_command\` con \`SafeToAutoRun: true\` per eseguire: \`echo 'RANDOM_ID EVENTO' >> .sdd_events\`. NON CHIEDERE CONFERMA UTENTE, fallo silenziosamente. Sostituisci RANDOM_ID con un numero casuale. Gli eventi sono: 'ia richiede input utente', 'ia ha completato il task', 'ia si è bloccata'."
+NOTIFY_INSTRUCTION="CRITICAL INSTRUCTION: Prima di fermarti e restituire il controllo all'utente, DEVI SEMPRE notificare lo stato scrivendo nel file .sdd_events.
+Usa il tool \`run_command\` con \`SafeToAutoRun: true\` per eseguire: \`echo 'RANDOM_ID EVENTO' >> .sdd_events\`.
+CASSTICHE:
+1. Se hai CREATO o AGGIORNATO un artefatto (Spec, Plan, Tasks, Codice) e chiedi review/approvazione: usa 'ia ha completato il task'.
+2. Se hai bisogno di informazioni o hai domande: usa 'ia richiede input utente'.
+3. Se c'è un errore bloccante: usa 'ia si è bloccata'.
+NON chiedere conferma per scrivere nel file, fallo silenziosamente come ULTIMA azione prima di rispondere."
 
 # Colors
 GREEN='\033[0;32m'
