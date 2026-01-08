@@ -88,6 +88,13 @@ while true; do
             # Update last line counter
             echo "$CURRENT_LINES" > "$LAST_LINE_FILE"
         fi
+
+        # Cleanup if file is too large (keep it lightweight)
+        if [ "$CURRENT_LINES" -gt 100 ]; then
+            echo -e "${CYAN}🧹 Cleaning up $EVENTS_FILE (limit reached)${NC}"
+            > "$EVENTS_FILE"
+            echo "0" > "$LAST_LINE_FILE"
+        fi
     fi
     
     # Poll every 2 seconds
