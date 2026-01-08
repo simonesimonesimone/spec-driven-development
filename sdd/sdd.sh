@@ -9,6 +9,10 @@ MEMORY_DIR="$SPEC_DIR/memory"
 SPECS_DIR="$SPEC_DIR/specs"
 CONTEXT_FILE=".sdd_context"
 RULES_DIR=".agent/rules"
+EVENTS_FILE=".sdd_events"
+
+# Standard notification instruction to append to all AI prompts
+NOTIFY_INSTRUCTION="IMPORTANTE: Quando hai finito o hai bisogno di interazione, scrivi nel file .sdd_events con: echo '[TIMESTAMP] EVENTO' >> .sdd_events. Gli eventi sono: 'ia richiede input utente', 'ia ha completato il task', 'ia si è bloccata'."
 
 # Colors
 GREEN='\033[0;32m'
@@ -388,7 +392,9 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
         echo -e "2. /speckit.plan"
         echo -e "3. /speckit.tasks"
         echo -e ""
-        echo -e "IMPORTANTE: FERMATI DOPO LO STEP 3. NON IMPLEMENTARE NULLA CODICE ORA. L'implementazione sarà un passo successivo separato.\"${NC}"
+        echo -e "IMPORTANTE: FERMATI DOPO LO STEP 3. NON IMPLEMENTARE CODICE ORA."
+        echo -e ""
+        echo -e "$NOTIFY_INSTRUCTION\"${NC}"
         
         exit 0
     else
@@ -509,7 +515,9 @@ UNFINISHED=$(grep -cE "^\s*-\s*\[ \]" "$FEATURE_PATH/tasks.md" 2>/dev/null || ec
 if [ "$UNFINISHED" -gt 0 ]; then
     echo -e "\n${YELLOW}Step 5.5: Implementation in progress ($UNFINISHED tasks left).${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
-    echo -e "${YELLOW}/speckit.implement${NC}"
+    echo -e "${YELLOW}\"/speckit.implement"
+    echo -e ""
+    echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     
     echo ""
     read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
