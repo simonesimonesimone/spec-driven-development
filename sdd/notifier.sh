@@ -28,31 +28,24 @@ if [ ! -f "$LAST_LINE_FILE" ]; then
 fi
 
 # Function to play sound (Windows compatible)
+# Suoni più piacevoli con frequenze armoniose (scala musicale)
 play_sound() {
     local event_type="$1"
     
-    # Define sound parameters based on event type
-    # Windows PowerShell [console]::beep(frequency, duration_ms)
-    local freq=1000
-    local dur=200
-    
-    if [[ "$event_type" == *"IA RICHIEDE INPUT UTENTE"* ]]; then
-        # High pitch, attention (User Input)
-        freq=1600
-        dur=300
-    elif [[ "$event_type" == *"IA HA COMPLETATO IL TASK"* ]]; then
-        # Very high pitch, quick (Success)
-        freq=2400
-        dur=150
-    elif [[ "$event_type" == *"IA SI È BLOCCATA"* ]]; then
-        # Low pitch, long (Error/Blocked)
-        freq=400
-        dur=800
-    fi
-
     if command -v powershell &> /dev/null; then
-        # Windows: Single beep with specific frequency/duration
-        powershell -Command "[console]::beep($freq, $dur)" 2>/dev/null
+        if [[ "$event_type" == *"IA RICHIEDE INPUT UTENTE"* ]]; then
+            # Due note ascendenti piacevoli (Do-Mi) - richiede attenzione
+            powershell -Command "[console]::beep(523, 150); [console]::beep(659, 200)" 2>/dev/null
+        elif [[ "$event_type" == *"IA HA COMPLETATO IL TASK"* ]]; then
+            # Tre note ascendenti armoniose (Do-Mi-Sol) - successo!
+            powershell -Command "[console]::beep(523, 120); [console]::beep(659, 120); [console]::beep(784, 180)" 2>/dev/null
+        elif [[ "$event_type" == *"IA SI È BLOCCATA"* ]]; then
+            # Due note discendenti basse (Sol-Do) - problema
+            powershell -Command "[console]::beep(392, 250); [console]::beep(262, 350)" 2>/dev/null
+        else
+            # Nota singola neutra (La 440Hz - nota di riferimento)
+            powershell -Command "[console]::beep(440, 180)" 2>/dev/null
+        fi
     else
         # Linux/Mac fallback (generic beep)
         echo -ne '\a'
@@ -73,20 +66,24 @@ while true; do
             
             # Check for known events
             while IFS= read -r line; do
-                if [[ "$line" == *"ia si è bloccata"* ]]; then
+                # Converti a uppercase per matching case-insensitive
+                line_upper=$(echo "$line" | tr '[:lower:]' '[:upper:]')
+                
+                if [[ "$line_upper" == *"BLOCCATA"* ]] || [[ "$line_upper" == *"SI È BLOCCATA"* ]]; then
                     play_sound "IA SI È BLOCCATA"
-                elif [[ "$line" == *"ia richiede input utente"* ]]; then
+                elif [[ "$line_upper" == *"INPUT UTENTE"* ]] || [[ "$line_upper" == *"RICHIEDE INPUT"* ]]; then
                     play_sound "IA RICHIEDE INPUT UTENTE"
-                elif [[ "$line" == *"ia ha completato il task"* ]]; then
+                elif [[ "$line_upper" == *"COMPLETATO"* ]] || [[ "$line_upper" == *"HA COMPLETATO IL TASK"* ]]; then
                     play_sound "IA HA COMPLETATO IL TASK"
                 elif [[ -n "$line" ]]; then
-                    # Generic event
+                    # Generic event - stampa la riga originale
                     play_sound "$line"
                 fi
             done <<< "$NEW_EVENTS"
             
-            # Update last line counter
-            echo "$CURRENT_LINES" > "$LAST_LINE_FILE"
+            # Cancella le righe processate dal file eventi
+            > "$EVENTS_FILE"
+            echo "0" > "$LAST_LINE_FILE"
         fi
 
         # Cleanup if file is too large (keep it lightweight)
