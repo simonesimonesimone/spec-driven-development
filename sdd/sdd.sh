@@ -468,6 +468,9 @@ if [ ! -f "$FEATURE_PATH/tasks.md" ]; then
     echo -e "\n${RED}Step 5.4: Tasks missing.${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
     echo -e "${YELLOW}/speckit.tasks${NC}"
+    echo -e "${CYAN}⚠️  FORMATO RICHIESTO: Ogni task deve essere una checkbox:${NC}"
+    echo -e "${YELLOW}  - [ ] Nome Task${NC}"
+    echo -e "${YELLOW}    Descrizione di cosa fare in questo task.${NC}"
     
     echo ""
     read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
@@ -478,11 +481,31 @@ if [ ! -f "$FEATURE_PATH/tasks.md" ]; then
     fi
     exit 0
 else
-    echo -e "${GREEN}✓ Tasks present${NC}"
+    # Validate tasks.md format: must contain at least one checkbox
+    TOTAL_TASKS=$(grep -cE "^\s*-\s*\[([ xX])\]" "$FEATURE_PATH/tasks.md" 2>/dev/null || echo "0")
+    if [ "$TOTAL_TASKS" -eq 0 ]; then
+        echo -e "${YELLOW}⚠️  Tasks file exists but has no valid checkboxes!${NC}"
+        echo -e "${RED}Format required: - [ ] Task Name (with description below)${NC}"
+        echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, regenerate with:${NC}"
+        echo -e "${YELLOW}/speckit.tasks${NC}"
+        echo -e "${CYAN}⚠️  FORMATO RICHIESTO: Ogni task deve essere una checkbox:${NC}"
+        echo -e "${YELLOW}  - [ ] Nome Task${NC}"
+        echo -e "${YELLOW}    Descrizione di cosa fare in questo task.${NC}"
+        
+        echo ""
+        read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
+        if [[ $REPLY =~ ^[Ss]$ ]]; then
+           rm "$CONTEXT_FILE"
+           echo -e "\n${GREEN}✓ Context cleared. Restarting wizard...${NC}"
+           exec bash "${BASH_SOURCE[0]}"
+        fi
+        exit 0
+    fi
+    echo -e "${GREEN}✓ Tasks present ($TOTAL_TASKS tasks)${NC}"
 fi
 
 # 5.5 Implement
-UNFINISHED=$(grep -c "^\s*-\ \[ \]" "$FEATURE_PATH/tasks.md")
+UNFINISHED=$(grep -cE "^\s*-\s*\[ \]" "$FEATURE_PATH/tasks.md" 2>/dev/null || echo "0")
 if [ "$UNFINISHED" -gt 0 ]; then
     echo -e "\n${YELLOW}Step 5.5: Implementation in progress ($UNFINISHED tasks left).${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
