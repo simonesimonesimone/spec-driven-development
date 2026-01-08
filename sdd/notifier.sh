@@ -39,7 +39,7 @@ play_sound() {
         elif [[ "$event_type" == *"IA HA COMPLETATO IL TASK"* ]]; then
             # Tre note ascendenti armoniose (Do-Mi-Sol) - successo!
             powershell -Command "[console]::beep(523, 120); [console]::beep(659, 120); [console]::beep(784, 180)" 2>/dev/null
-        elif [[ "$event_type" == *"IA SI È BLOCCATA"* ]]; then
+        elif [[ "$event_type" == *"IA SI E BLOCCATA"* ]] || [[ "$event_type" == *"BLOCCATA"* ]]; then
             # Due note discendenti basse (Sol-Do) - problema
             powershell -Command "[console]::beep(392, 250); [console]::beep(262, 350)" 2>/dev/null
         else
