@@ -388,7 +388,7 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
         echo -e "2. /speckit.plan"
         echo -e "3. /speckit.tasks"
         echo -e ""
-        echo -e "IMPORTANTE: FERMATI DOPO LO STEP 3. NON IMPLEMENTARE NULLA CODICE ORA. L'implementazione sarà un passo successivo separato.\"\${NC}"
+        echo -e "IMPORTANTE: FERMATI DOPO LO STEP 3. NON IMPLEMENTARE NULLA CODICE ORA. L'implementazione sarà un passo successivo separato.\"${NC}"
         
         exit 0
     else
