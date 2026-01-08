@@ -566,6 +566,20 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
     sed -i "s/- \[ \] $CURRENT_FEATURE/- [x] $CURRENT_FEATURE/" "$MEMORY_DIR/feature_list.md"
     echo -e "${GREEN}✓ Marked as done in feature_list.md${NC}"
     
+    # Offer to commit changes
+    echo ""
+    read -p "Commit your work now? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        git add -A
+        git commit -m "Complete feature $CURRENT_FEATURE"
+        if [ $? -eq 0 ]; then
+            echo -e "${GREEN}✓ Changes committed${NC}"
+        else
+            echo -e "${RED}Commit failed (may be nothing to commit)${NC}"
+        fi
+    fi
+
     # Offer to generate changelog
     echo ""
     read -p "Generate changelog for this feature? (y/n) " -n 1 -r
@@ -601,20 +615,6 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo "- [Tasks](file:///$FEATURE_PATH/tasks.md)" >> "$CHANGELOG_FILE"
         
         echo -e "${GREEN}✓ Changelog created: $CHANGELOG_FILE${NC}"
-    fi
-    
-    # Offer to commit changes
-    echo ""
-    read -p "Commit your work now? (y/n) " -n 1 -r
-    echo ""
-    if [[ $REPLY =~ ^[Yy]$ ]]; then
-        git add -A
-        git commit -m "Complete feature $CURRENT_FEATURE"
-        if [ $? -eq 0 ]; then
-            echo -e "${GREEN}✓ Changes committed${NC}"
-        else
-            echo -e "${RED}Commit failed (may be nothing to commit)${NC}"
-        fi
     fi
     
     # Offer to merge branch if on a feature branch
