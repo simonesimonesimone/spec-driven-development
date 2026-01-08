@@ -517,6 +517,8 @@ if [ "$UNFINISHED" -gt 0 ]; then
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
     echo -e "${YELLOW}\"/speckit.implement"
     echo -e ""
+    echo -e "REGOLA: Dopo aver completato ogni task, aggiorna $FEATURE_PATH/tasks.md cambiando [ ] in [x] per i task completati."
+    echo -e ""
     echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     
     echo ""
