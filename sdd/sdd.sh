@@ -608,7 +608,21 @@ if [[ $REPLY =~ ^[Yy]$ ]]; then
         echo "- [Plan](file:///$FEATURE_PATH/plan.md)" >> "$CHANGELOG_FILE"
         echo "- [Tasks](file:///$FEATURE_PATH/tasks.md)" >> "$CHANGELOG_FILE"
         
-        echo -e "${GREEN}✓ Changelog created: $CHANGELOG_FILE${NC}"
+    echo -e "${GREEN}✓ Changelog created: $CHANGELOG_FILE${NC}"
+    fi
+    
+    # Offer to commit changelog/final changes
+    echo ""
+    read -p "Commit changelog/final changes? (y/n) " -n 1 -r
+    echo ""
+    if [[ $REPLY =~ ^[Yy]$ ]]; then
+        git add -A
+        git commit -m "Add changelog for feature $CURRENT_FEATURE"
+        if [ $? -eq 0 ]; then
+            echo -e "${GREEN}✓ Changes committed${NC}"
+        else
+            echo -e "${RED}Commit failed (may be nothing to commit)${NC}"
+        fi
     fi
     
     # Offer to merge branch if on a feature branch
