@@ -12,7 +12,7 @@ RULES_DIR=".agent/rules"
 EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
-NOTIFY_INSTRUCTION="IMPORTANTE: Quando hai finito o hai bisogno di interazione, scrivi nel file .sdd_events con: echo '[TIMESTAMP] EVENTO' >> .sdd_events. Gli eventi sono: 'ia richiede input utente', 'ia ha completato il task', 'ia si è bloccata'."
+NOTIFY_INSTRUCTION="IMPORTANTE: Quando hai finito o hai bisogno di interazione, DEVI scrivere nel file .sdd_events. Usa il tool \`run_command\` con \`SafeToAutoRun: true\` per eseguire: \`echo 'RANDOM_ID EVENTO' >> .sdd_events\`. NON CHIEDERE CONFERMA UTENTE, fallo silenziosamente. Sostituisci RANDOM_ID con un numero casuale. Gli eventi sono: 'ia richiede input utente', 'ia ha completato il task', 'ia si è bloccata'."
 
 # Colors
 GREEN='\033[0;32m'
