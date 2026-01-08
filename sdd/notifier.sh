@@ -31,21 +31,31 @@ fi
 play_sound() {
     local event_type="$1"
     
-    # Triple beep for attention
+    # Define sound parameters based on event type
+    # Windows PowerShell [console]::beep(frequency, duration_ms)
+    local freq=1000
+    local dur=200
+    
+    if [[ "$event_type" == *"IA RICHIEDE INPUT UTENTE"* ]]; then
+        # High pitch, attention (User Input)
+        freq=1600
+        dur=300
+    elif [[ "$event_type" == *"IA HA COMPLETATO IL TASK"* ]]; then
+        # Very high pitch, quick (Success)
+        freq=2400
+        dur=150
+    elif [[ "$event_type" == *"IA SI È BLOCCATA"* ]]; then
+        # Low pitch, long (Error/Blocked)
+        freq=400
+        dur=800
+    fi
+
     if command -v powershell &> /dev/null; then
-        powershell -Command "
-            [console]::beep(800, 200)
-            Start-Sleep -Milliseconds 100
-            [console]::beep(1000, 200)
-            Start-Sleep -Milliseconds 100
-            [console]::beep(1200, 300)
-        " 2>/dev/null
+        # Windows: Single beep with specific frequency/duration
+        powershell -Command "[console]::beep($freq, $dur)" 2>/dev/null
     else
-        # Linux/Mac fallback
-        for i in 1 2 3; do
-            echo -ne '\a'
-            sleep 0.2
-        done
+        # Linux/Mac fallback (generic beep)
+        echo -ne '\a'
     fi
     
     echo -e "${YELLOW}🔔 [$(date '+%H:%M:%S')] $event_type${NC}"
