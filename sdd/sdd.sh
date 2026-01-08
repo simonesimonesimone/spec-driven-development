@@ -12,7 +12,7 @@ RULES_DIR=".agent/rules"
 EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
-NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, MODIFICA il file .sdd_events aggiungendo una nuova riga con il testo: 'ia ha completato il task'. Usa i tuoi strumenti di editing file per farlo, NON usare comandi terminale se possibile."
+NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, MODIFICA il file .sdd_events aggiungendo una nuova riga con il testo: 'ia ha completato il task'. IMPORTANTE: Il file è in .gitignore ma DEVI scriverci comunque. Se non lo vedi nei risultati di ricerca, scrivici direttamente. È permesso e richiesto."
 
 # Colors
 GREEN='\033[0;32m'
