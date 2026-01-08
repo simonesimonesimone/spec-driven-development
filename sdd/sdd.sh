@@ -12,7 +12,8 @@ RULES_DIR=".agent/rules"
 EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
-NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, MODIFICA il file .sdd_events aggiungendo una nuova riga nel formato: '🔔 [HH:MM:SS] IA HA COMPLETATO IL TASK' (sostituisci HH:MM:SS con l'ora attuale). IMPORTANTE: Il file è in .gitignore ma DEVI scriverci comunque. Se non lo vedi nei risultati di ricerca, scrivici direttamente. È permesso e richiesto."
+# Eventi supportati: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA
+NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, MODIFICA il file .sdd_events aggiungendo una nuova riga nel formato: '🔔 [HH:MM:SS] EVENTO'. Sostituisci HH:MM:SS con l'ora attuale e EVENTO con uno di: 'IA HA COMPLETATO IL TASK', 'IA RICHIEDE INPUT UTENTE', 'IA SI E BLOCCATA'. IMPORTANTE: Il file è in .gitignore ma DEVI scriverci comunque. Se non lo vedi nei risultati di ricerca, scrivici direttamente. È permesso e richiesto."
 
 # Colors
 GREEN='\033[0;32m'

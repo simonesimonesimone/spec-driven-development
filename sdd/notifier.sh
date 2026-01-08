@@ -15,7 +15,7 @@ NC='\033[0m'
 
 echo -e "${CYAN}=== SDD Notifier 🔔 ===${NC}"
 echo -e "Monitoring ${YELLOW}$EVENTS_FILE${NC} for AI events..."
-echo -e "Events: 'ia si è bloccata', 'ia richiede input utente', 'ia ha completato il task'"
+echo -e "Events: 'IA SI E BLOCCATA', 'IA RICHIEDE INPUT UTENTE', 'IA HA COMPLETATO IL TASK'"
 echo -e "${GREEN}Press Ctrl+C to stop${NC}"
 echo ""
 
@@ -64,22 +64,22 @@ while true; do
             # New lines detected - read them
             NEW_EVENTS=$(tail -n $((CURRENT_LINES - LAST_LINES)) "$EVENTS_FILE")
             
-            # Check for known events
+            # Check for known events (case-insensitive matching)
+            shopt -s nocasematch
             while IFS= read -r line; do
-                # Converti a uppercase per matching case-insensitive
-                line_upper=$(echo "$line" | tr '[:lower:]' '[:upper:]')
-                
-                if [[ "$line_upper" == *"BLOCCATA"* ]] || [[ "$line_upper" == *"SI È BLOCCATA"* ]]; then
-                    play_sound "IA SI È BLOCCATA"
-                elif [[ "$line_upper" == *"INPUT UTENTE"* ]] || [[ "$line_upper" == *"RICHIEDE INPUT"* ]]; then
+                # Pattern senza accenti per massima compatibilità
+                if [[ "$line" == *"BLOCCATA"* ]] || [[ "$line" == *"SI E BLOCCATA"* ]]; then
+                    play_sound "IA SI E BLOCCATA"
+                elif [[ "$line" == *"INPUT UTENTE"* ]] || [[ "$line" == *"RICHIEDE INPUT"* ]]; then
                     play_sound "IA RICHIEDE INPUT UTENTE"
-                elif [[ "$line_upper" == *"COMPLETATO"* ]] || [[ "$line_upper" == *"HA COMPLETATO IL TASK"* ]]; then
+                elif [[ "$line" == *"COMPLETATO"* ]] || [[ "$line" == *"HA COMPLETATO IL TASK"* ]]; then
                     play_sound "IA HA COMPLETATO IL TASK"
                 elif [[ -n "$line" ]]; then
                     # Generic event - stampa la riga originale
                     play_sound "$line"
                 fi
             done <<< "$NEW_EVENTS"
+            shopt -u nocasematch
             
             # Cancella le righe processate dal file eventi
             > "$EVENTS_FILE"
