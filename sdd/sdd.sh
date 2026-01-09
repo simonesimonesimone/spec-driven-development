@@ -15,9 +15,7 @@ EVENTS_FILE=".sdd_events"
 # Eventi supportati: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA
 NOTIFY_INSTRUCTION="ISTRUZIONI NOTIFICA: Scrivi nel file .sdd_events (root del progetto) con formato [HH:MM:SS] EVENTO.
 QUANDO SCRIVERE:
-1. Scrivi [HH:MM:SS] IA RICHIEDE INPUT UTENTE - ogni volta che hai bisogno di una risposta/decisione dall'utente
-2. Scrivi [HH:MM:SS] IA HA COMPLETATO IL TASK - quando hai finito tutto il lavoro richiesto
-3. Scrivi [HH:MM:SS] IA SI E BLOCCATA - se non riesci a procedere per errori/problemi
+1. Scrivi [HH:MM:SS] IA HA COMPLETATO IL TASK - quando hai finito tutto il lavoro richiesto
 NON usare emoji. Sovrascrivi il file ad ogni nuovo evento."
 
 # Colors
