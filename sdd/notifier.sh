@@ -5,99 +5,88 @@
 # Quando rileva nuovi eventi, emette un suono
 
 EVENTS_FILE=".sdd_events"
-LAST_LINE_FILE="/tmp/.sdd_notifier_lastline"
+LAST_CONTENT_FILE="/tmp/.sdd_notifier_lastcontent"
 
 # Colors
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
+RED='\033[0;31m'
 NC='\033[0m'
 
 echo -e "${CYAN}=== SDD Notifier ===${NC}"
-echo -e "Monitoring ${YELLOW}$EVENTS_FILE${NC} for AI events..."
+echo -e "Monitoring ${YELLOW}$(pwd)/$EVENTS_FILE${NC}"
 echo -e "Format: [HH:MM:SS] EVENT"
-echo -e "Events: BLOCCATA, INPUT UTENTE, COMPLETATO"
+echo -e "Events: BLOCCATA, INPUT, COMPLETATO"
 echo -e "${GREEN}Press Ctrl+C to stop${NC}"
 echo ""
 
 # Create events file if it doesn't exist
 touch "$EVENTS_FILE"
 
-# Initialize last line counter
-if [ ! -f "$LAST_LINE_FILE" ]; then
-    wc -l < "$EVENTS_FILE" > "$LAST_LINE_FILE"
+# Initialize last content hash
+if [ ! -f "$LAST_CONTENT_FILE" ]; then
+    cat "$EVENTS_FILE" 2>/dev/null > "$LAST_CONTENT_FILE"
 fi
 
 # Function to play sound (Windows compatible)
-# Suoni più piacevoli con frequenze armoniose (scala musicale)
 play_sound() {
     local event_type="$1"
     
     if command -v powershell &> /dev/null; then
-        if [[ "$event_type" == *"IA RICHIEDE INPUT UTENTE"* ]]; then
-            # Due note ascendenti piacevoli (Do-Mi) - richiede attenzione
+        if [[ "$event_type" == *"INPUT"* ]]; then
+            # Due note ascendenti piacevoli (Do-Mi)
             powershell -Command "[console]::beep(523, 150); [console]::beep(659, 200)" 2>/dev/null
-        elif [[ "$event_type" == *"IA HA COMPLETATO IL TASK"* ]]; then
-            # Tre note ascendenti armoniose (Do-Mi-Sol) - successo!
+        elif [[ "$event_type" == *"COMPLETATO"* ]]; then
+            # Tre note ascendenti armoniose (Do-Mi-Sol)
             powershell -Command "[console]::beep(523, 120); [console]::beep(659, 120); [console]::beep(784, 180)" 2>/dev/null
-        elif [[ "$event_type" == *"IA SI E BLOCCATA"* ]] || [[ "$event_type" == *"BLOCCATA"* ]]; then
-            # Due note discendenti basse (Sol-Do) - problema
+        elif [[ "$event_type" == *"BLOCCATA"* ]]; then
+            # Due note discendenti basse (Sol-Do)
             powershell -Command "[console]::beep(392, 250); [console]::beep(262, 350)" 2>/dev/null
         else
-            # Nota singola neutra (La 440Hz - nota di riferimento)
+            # Nota singola neutra
             powershell -Command "[console]::beep(440, 180)" 2>/dev/null
         fi
     else
-        # Linux/Mac fallback (generic beep)
         echo -ne '\a'
     fi
     
-    echo -e "${YELLOW}[$(date '+%H:%M:%S')] NOTIFIED: $event_type${NC}"
+    echo -e "${GREEN}[$(date '+%H:%M:%S')] NOTIFIED: $event_type${NC}"
 }
 
 # Main monitoring loop
+echo -e "${CYAN}Waiting for events...${NC}"
+
 while true; do
     if [ -f "$EVENTS_FILE" ]; then
-        CURRENT_LINES=$(wc -l < "$EVENTS_FILE")
-        LAST_LINES=$(cat "$LAST_LINE_FILE" 2>/dev/null || echo "0")
+        # Read current content
+        CURRENT_CONTENT=$(cat "$EVENTS_FILE" 2>/dev/null)
+        LAST_CONTENT=$(cat "$LAST_CONTENT_FILE" 2>/dev/null)
         
-        if [ "$CURRENT_LINES" -gt "$LAST_LINES" ]; then
-            # New lines detected - read them
-            NEW_EVENTS=$(tail -n $((CURRENT_LINES - LAST_LINES)) "$EVENTS_FILE")
+        # Check if file has new content
+        if [ -n "$CURRENT_CONTENT" ] && [ "$CURRENT_CONTENT" != "$LAST_CONTENT" ]; then
+            echo -e "${YELLOW}[$(date '+%H:%M:%S')] New event detected!${NC}"
+            echo -e "${CYAN}Content: $CURRENT_CONTENT${NC}"
             
-            # Check for known events - simple substring match
-            while IFS= read -r line; do
-                # Skip empty lines
-                [[ -z "$line" ]] && continue
-                
-                # Convert to uppercase for matching
-                upper_line=$(echo "$line" | tr '[:lower:]' '[:upper:]')
-                
-                if [[ "$upper_line" == *"BLOCCATA"* ]]; then
-                    play_sound "IA SI E BLOCCATA"
-                elif [[ "$upper_line" == *"INPUT"* ]]; then
-                    play_sound "IA RICHIEDE INPUT UTENTE"
-                elif [[ "$upper_line" == *"COMPLETATO"* ]]; then
-                    play_sound "IA HA COMPLETATO IL TASK"
-                else
-                    # Unknown event - still notify
-                    play_sound "UNKNOWN: $line"
-                fi
-            done <<< "$NEW_EVENTS"
+            # Convert to uppercase for matching
+            UPPER_CONTENT=$(echo "$CURRENT_CONTENT" | tr '[:lower:]' '[:upper:]')
             
-            # Cancella le righe processate dal file eventi
+            if [[ "$UPPER_CONTENT" == *"BLOCCATA"* ]]; then
+                play_sound "IA SI E BLOCCATA"
+            elif [[ "$UPPER_CONTENT" == *"INPUT"* ]]; then
+                play_sound "IA RICHIEDE INPUT UTENTE"
+            elif [[ "$UPPER_CONTENT" == *"COMPLETATO"* ]]; then
+                play_sound "IA HA COMPLETATO IL TASK"
+            else
+                play_sound "UNKNOWN EVENT"
+            fi
+            
+            # Save current as last and clear file
+            echo "$CURRENT_CONTENT" > "$LAST_CONTENT_FILE"
             > "$EVENTS_FILE"
-            echo "0" > "$LAST_LINE_FILE"
-        fi
-
-        # Cleanup if file is too large (keep it lightweight)
-        if [ "$CURRENT_LINES" -gt 100 ]; then
-            echo -e "${CYAN}🧹 Cleaning up $EVENTS_FILE (limit reached)${NC}"
-            > "$EVENTS_FILE"
-            echo "0" > "$LAST_LINE_FILE"
         fi
     fi
     
-    # Poll every 2 seconds
-    sleep 2
+    # Poll every 1 second (faster response)
+    sleep 1
 done
