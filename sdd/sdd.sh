@@ -13,7 +13,7 @@ EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
 # Eventi supportati: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA
-NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, MODIFICA il file .sdd_events aggiungendo una nuova riga nel formato: '🔔 [HH:MM:SS] EVENTO'. Sostituisci HH:MM:SS con l'ora attuale e EVENTO con uno di: 'IA HA COMPLETATO IL TASK', 'IA RICHIEDE INPUT UTENTE', 'IA SI E BLOCCATA'. IMPORTANTE: Il file è in .gitignore ma DEVI scriverci comunque. Se non lo vedi nei risultati di ricerca, scrivici direttamente. È permesso e richiesto."
+NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, scrivi nel file .sdd_events (nella root del progetto) UNA SOLA riga con formato esatto: [HH:MM:SS] EVENTO - dove EVENTO e' uno tra: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA. NON usare emoji. Esempio: [14:30:00] IA HA COMPLETATO IL TASK"
 
 # Colors
 GREEN='\033[0;32m'

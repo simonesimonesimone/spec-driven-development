@@ -13,9 +13,10 @@ YELLOW='\033[1;33m'
 CYAN='\033[0;36m'
 NC='\033[0m'
 
-echo -e "${CYAN}=== SDD Notifier 🔔 ===${NC}"
+echo -e "${CYAN}=== SDD Notifier ===${NC}"
 echo -e "Monitoring ${YELLOW}$EVENTS_FILE${NC} for AI events..."
-echo -e "Events: 'IA SI E BLOCCATA', 'IA RICHIEDE INPUT UTENTE', 'IA HA COMPLETATO IL TASK'"
+echo -e "Format: [HH:MM:SS] EVENT"
+echo -e "Events: BLOCCATA, INPUT UTENTE, COMPLETATO"
 echo -e "${GREEN}Press Ctrl+C to stop${NC}"
 echo ""
 
@@ -51,7 +52,7 @@ play_sound() {
         echo -ne '\a'
     fi
     
-    echo -e "${YELLOW}🔔 [$(date '+%H:%M:%S')] $event_type${NC}"
+    echo -e "${YELLOW}[$(date '+%H:%M:%S')] NOTIFIED: $event_type${NC}"
 }
 
 # Main monitoring loop
@@ -64,22 +65,25 @@ while true; do
             # New lines detected - read them
             NEW_EVENTS=$(tail -n $((CURRENT_LINES - LAST_LINES)) "$EVENTS_FILE")
             
-            # Check for known events (case-insensitive matching)
-            shopt -s nocasematch
+            # Check for known events - simple substring match
             while IFS= read -r line; do
-                # Pattern senza accenti per massima compatibilità
-                if [[ "$line" == *"BLOCCATA"* ]] || [[ "$line" == *"SI E BLOCCATA"* ]]; then
+                # Skip empty lines
+                [[ -z "$line" ]] && continue
+                
+                # Convert to uppercase for matching
+                upper_line=$(echo "$line" | tr '[:lower:]' '[:upper:]')
+                
+                if [[ "$upper_line" == *"BLOCCATA"* ]]; then
                     play_sound "IA SI E BLOCCATA"
-                elif [[ "$line" == *"INPUT UTENTE"* ]] || [[ "$line" == *"RICHIEDE INPUT"* ]]; then
+                elif [[ "$upper_line" == *"INPUT"* ]]; then
                     play_sound "IA RICHIEDE INPUT UTENTE"
-                elif [[ "$line" == *"COMPLETATO"* ]] || [[ "$line" == *"HA COMPLETATO IL TASK"* ]]; then
+                elif [[ "$upper_line" == *"COMPLETATO"* ]]; then
                     play_sound "IA HA COMPLETATO IL TASK"
-                elif [[ -n "$line" ]]; then
-                    # Generic event - stampa la riga originale
-                    play_sound "$line"
+                else
+                    # Unknown event - still notify
+                    play_sound "UNKNOWN: $line"
                 fi
             done <<< "$NEW_EVENTS"
-            shopt -u nocasematch
             
             # Cancella le righe processate dal file eventi
             > "$EVENTS_FILE"
