@@ -13,7 +13,12 @@ EVENTS_FILE=".sdd_events"
 
 # Standard notification instruction to append to all AI prompts
 # Eventi supportati: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA
-NOTIFY_INSTRUCTION="ISTRUZIONE: Prima di terminare, scrivi nel file .sdd_events (nella root del progetto) UNA SOLA riga con formato esatto: [HH:MM:SS] EVENTO - dove EVENTO e' uno tra: IA HA COMPLETATO IL TASK, IA RICHIEDE INPUT UTENTE, IA SI E BLOCCATA. NON usare emoji. Esempio: [14:30:00] IA HA COMPLETATO IL TASK"
+NOTIFY_INSTRUCTION="ISTRUZIONI NOTIFICA: Scrivi nel file .sdd_events (root del progetto) con formato [HH:MM:SS] EVENTO.
+QUANDO SCRIVERE:
+1. Scrivi [HH:MM:SS] IA RICHIEDE INPUT UTENTE - ogni volta che hai bisogno di una risposta/decisione dall'utente
+2. Scrivi [HH:MM:SS] IA HA COMPLETATO IL TASK - quando hai finito tutto il lavoro richiesto
+3. Scrivi [HH:MM:SS] IA SI E BLOCCATA - se non riesci a procedere per errori/problemi
+NON usare emoji. Sovrascrivi il file ad ogni nuovo evento."
 
 # Colors
 GREEN='\033[0;32m'
@@ -176,7 +181,9 @@ fi
 if [ ! -f "$MEMORY_DIR/constitution.md" ]; then
     echo -e "\n${RED}Step 5.1: Constitution missing.${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, paste this:${NC}"
-    echo -e "${YELLOW}\"Agisci come Tech Lead. Esegui /speckit.constitution analizzando i file del progetto per dedurre stack e stile. Crea una Constitution snella in .specify/memory/constitution.md. Fammi solo domande essenziali.\"${NC}"
+    echo -e "${YELLOW}\"Agisci come Tech Lead. Esegui /speckit.constitution analizzando i file del progetto per dedurre stack e stile. Crea una Constitution snella in .specify/memory/constitution.md. Fammi solo domande essenziali."
+    echo -e ""
+    echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     exit 0
 else
     echo -e "${GREEN}✓ Constitution present${NC}"
@@ -185,7 +192,9 @@ else
     if grep -q "\[PRINCIPLE_" "$MEMORY_DIR/constitution.md"; then
         echo -e "\n${YELLOW}⚠️  Constitution is still a template (contains placeholders).${NC}"
         echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, paste this:${NC}"
-        echo -e "${YELLOW}\"Agisci come Tech Lead. Esegui /speckit.constitution analizzando i file del progetto per dedurre stack e stile. Aggiorna .specify/memory/constitution.md. Fammi solo domande essenziali.\"${NC}"
+        echo -e "${YELLOW}\"Agisci come Tech Lead. Esegui /speckit.constitution analizzando i file del progetto per dedurre stack e stile. Aggiorna .specify/memory/constitution.md. Fammi solo domande essenziali."
+        echo -e ""
+        echo -e "$NOTIFY_INSTRUCTION\"${NC}"
         exit 0
     fi
 fi
@@ -218,7 +227,9 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
     if [ ! -f "$MEMORY_DIR/product_context.md" ]; then
          echo -e "\n${YELLOW}Product Context missing.${NC}"
          echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, paste this:${NC}"
-         echo -e "${YELLOW}\"Agisci come Product Owner. Intervistami per capire di cosa tratta l'applicazione e genera il file .specify/memory/product_context.md.\"${NC}"
+         echo -e "${YELLOW}\"Agisci come Product Owner. Intervistami per capire di cosa tratta l'applicazione e genera il file .specify/memory/product_context.md."
+         echo -e ""
+         echo -e "$NOTIFY_INSTRUCTION\"${NC}"
          exit 0
     fi
     
@@ -226,7 +237,9 @@ if [ -z "$CURRENT_FEATURE" ] || [ ! -d "$SPECS_DIR/$CURRENT_FEATURE" ]; then
     if [ ! -f "$FEATURE_LIST" ]; then
          echo -e "\n${YELLOW}Feature List missing.${NC}"
          echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, paste this:${NC}"
-         echo -e "${YELLOW}\"Agisci come Product Owner. Basandoti su .specify/memory/product_context.md, genera una lista prioritarizzata delle feature da implementare e salvala in .specify/memory/feature_list.md. Usa il formato markdown checklist per ogni feature: - [ ] 00X-nome-feature: Descrizione breve task.\"${NC}"
+         echo -e "${YELLOW}\"Agisci come Product Owner. Basandoti su .specify/memory/product_context.md, genera una lista prioritarizzata delle feature da implementare e salvala in .specify/memory/feature_list.md. Usa il formato markdown checklist per ogni feature: - [ ] 00X-nome-feature: Descrizione breve task."
+         echo -e ""
+         echo -e "$NOTIFY_INSTRUCTION\"${NC}"
          exit 0
     fi
 
@@ -438,7 +451,9 @@ FEATURE_PATH="$SPECS_DIR/$CURRENT_FEATURE"
 if [ ! -f "$FEATURE_PATH/spec.md" ]; then
     echo -e "\n${RED}Step 5.2: Spec missing.${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
-    echo -e "${YELLOW}/speckit.specify [your feature description]${NC}"
+    echo -e "${YELLOW}\"/speckit.specify [your feature description]"
+    echo -e ""
+    echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     
     echo ""
     read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
@@ -456,7 +471,9 @@ fi
 if [ ! -f "$FEATURE_PATH/plan.md" ]; then
     echo -e "\n${RED}Step 5.3: Plan missing.${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
-    echo -e "${YELLOW}/speckit.plan${NC}"
+    echo -e "${YELLOW}\"/speckit.plan"
+    echo -e ""
+    echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     
     echo ""
     read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
@@ -474,10 +491,11 @@ fi
 if [ ! -f "$FEATURE_PATH/tasks.md" ]; then
     echo -e "\n${RED}Step 5.4: Tasks missing.${NC}"
     echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, type:${NC}"
-    echo -e "${YELLOW}/speckit.tasks${NC}"
-    echo -e "${CYAN}⚠️  FORMATO RICHIESTO: Ogni task deve essere una checkbox:${NC}"
-    echo -e "${YELLOW}  - [ ] Nome Task${NC}"
-    echo -e "${YELLOW}    Descrizione di cosa fare in questo task.${NC}"
+    echo -e "${YELLOW}\"/speckit.tasks"
+    echo -e ""
+    echo -e "FORMATO RICHIESTO: Ogni task deve essere una checkbox: - [ ] Nome Task"
+    echo -e ""
+    echo -e "$NOTIFY_INSTRUCTION\"${NC}"
     
     echo ""
     read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
@@ -494,10 +512,11 @@ else
         echo -e "${YELLOW}⚠️  Tasks file exists but has no valid checkboxes!${NC}"
         echo -e "${RED}Format required: - [ ] Task Name (with description below)${NC}"
         echo -e "${CYAN}👉 IN ANTIGRAVITY CHAT, regenerate with:${NC}"
-        echo -e "${YELLOW}/speckit.tasks${NC}"
-        echo -e "${CYAN}⚠️  FORMATO RICHIESTO: Ogni task deve essere una checkbox:${NC}"
-        echo -e "${YELLOW}  - [ ] Nome Task${NC}"
-        echo -e "${YELLOW}    Descrizione di cosa fare in questo task.${NC}"
+        echo -e "${YELLOW}\"/speckit.tasks"
+        echo -e ""
+        echo -e "FORMATO RICHIESTO: Ogni task deve essere una checkbox: - [ ] Nome Task"
+        echo -e ""
+        echo -e "$NOTIFY_INSTRUCTION\"${NC}"
         
         echo ""
         read -p "Press Enter to exit, or 's' to switch feature: " -n 1 -r
